@@ -29,7 +29,16 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('orders', function (Blueprint $table) {
-            //
+            $table->dropColumn([
+                'first_name',
+                'last_name',
+                'phone',
+                'email',
+                'city',
+                'address',
+                'postal_code',
+                'notes',
+            ]);
         });
     }
 };

@@ -15,13 +15,13 @@ return new class extends Migration
             $table->ulid('id')->primary();
 
             $table->foreignUlid('product_id')
-            ->constrained()
-            ->cascadeOnDelete();
+                ->constrained()
+                ->cascadeOnDelete();
 
             $table->string('sku')->unique();
             $table->unsignedInteger('stock')->default(0);
             $table->boolean('is_active')->default(true);
-            $table->decimal('price',10,2)->nullable();
+            $table->decimal('price', 10, 2)->nullable();
             $table->boolean('is_default')->default(false);
             $table->timestamps();
         });

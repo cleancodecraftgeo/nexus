@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProfileController;
@@ -25,4 +26,7 @@ Route::middleware('locale')->group(function () {
         Route::get('/orders/{order}', [OrderController::class, 'show']);
         Route::put('/profile', [ProfileController::class, 'update']);
     });
+
+    // out of auth:sanctum
+    Route::get('categories', [CategoryController::class, 'index']);
 });

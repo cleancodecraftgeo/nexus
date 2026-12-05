@@ -14,6 +14,7 @@ const cartStore = useCartStore();
 const orderStore = useOrderStore();
 const notify = useNotify();
 const orderError = ref<string | null>(null);
+const fieldErrors = ref<Record<string, string[]>>({});
 const loading = ref(false);
 const router = useRouter();
 const {t} = useI18n();
@@ -21,6 +22,7 @@ const {t} = useI18n();
 const placeOrder = async () => {
     loading.value = true;
     orderError.value = null;
+    fieldErrors.value = {};
 
     try {
         const payload = {
@@ -44,7 +46,7 @@ const placeOrder = async () => {
 
 
 
-    router.push({
+    await router.push({
         name: "order-success",
         params: {
             id: response.order.id,
@@ -54,8 +56,21 @@ const placeOrder = async () => {
     } catch (error) {
     if (axios.isAxiosError(error)) {
         const data = error.response?.data;
-        console.log("BACKEND ERROR DATA:", data);
-        console.log(data);
+
+    if (error.response?.status === 422 && data?.errors) {
+        const errors = data.errors as Record<string, string[]>;
+
+        fieldErrors.value = errors;
+
+        const firstError = Object.values(errors).flat()[0];
+
+        if (firstError) {
+            orderError.value = firstError;
+            notify.error(firstError);
+        }
+
+        return;
+    }
 
         if (data?.code === "INSUFFICIENT_STOCK") {
            const message = data?.message ?? "Insufficient stock."
@@ -139,8 +154,13 @@ const form = reactive({
                 {{t('checkout.email')}}
               </label>
 
-              <input id="email" type="email" v-model="form.email" placeholder="you@example.com"
+              <input id="email" type="email" v-model="form.email" placeholder="my@example.com"
                 class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-900 focus:ring-1 focus:ring-slate-900" />
+
+              <p v-if="fieldErrors.email?.[0]" class="mt-2 text-sm text-red-600">
+                {{ fieldErrors.email[0] }}
+              </p>
+
             </div>
           </section>
 
@@ -160,12 +180,21 @@ const form = reactive({
                 <input id="Name" type="text" v-model="form.first_name" :placeholder="t('profile.name')"
                   class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-900 focus:ring-1 focus:ring-slate-900" />
 
+                <p v-if="fieldErrors.first_name?.[0]" class="mt-2 text-sm text-red-600">
+                  {{ fieldErrors.first_name[0] }}
+                </p>
+
+
                 <label for="LastName" aria-label="Full name" class="mb-2 block text-sm font-medium text-slate-700">
                   {{ t('profile.surname') }}
                 </label>
 
                 <input id="LastName" type="text" v-model="form.last_name" :placeholder="t('profile.surname')"
                   class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-900 focus:ring-1 focus:ring-slate-900" />
+
+                <p v-if="fieldErrors.last_name?.[0]" class="mt-2 text-sm text-red-600">
+                  {{ fieldErrors.last_name[0] }}
+                </p>
               </div>
 
               <div class="">
@@ -176,6 +205,10 @@ const form = reactive({
                 <input id="cityInput" type="text" v-model="form.city" placeholder="Tbilisi"
                   class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-900 focus:ring-1 focus:ring-slate-900" />
 
+                <p v-if="fieldErrors.city?.[0]" class="mt-2 text-sm text-red-600">
+                  {{ fieldErrors.city[0] }}
+                </p>
+
 
               </div>
 
@@ -184,8 +217,14 @@ const form = reactive({
                   {{ t('checkout.phone') }}
                 </label>
 
+
+
                 <input id="phoneInput" v-model="form.phone" inputmode="numeric" placeholder="598 12 13 14"
                   class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-900 focus:ring-1 focus:ring-slate-900" />
+
+                <p v-if="fieldErrors.phone?.[0]" class="mt-2 text-sm text-red-600">
+                  {{ fieldErrors.phone[0] }}
+                </p>
               </div>
 
               <div class="sm:col-span-2">
@@ -195,6 +234,10 @@ const form = reactive({
 
                 <input id="postalCodeInput" type="text" v-model="form.postal_code" placeholder="11111"
                   class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-900 focus:ring-1 focus:ring-slate-900" />
+
+                <p v-if="fieldErrors.postal_code?.[0]" class="mt-2 text-sm text-red-600">
+                  {{ fieldErrors.postal_code[0] }}
+                </p>
               </div>
 
 
@@ -209,6 +252,12 @@ const form = reactive({
                   :placeholder="t('checkout.addressPlaceholder')"
                   class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-900 focus:ring-1 focus:ring-slate-900" />
 
+                <p v-if="fieldErrors.address?.[0]" class="mt-2 text-sm text-red-600">
+                  {{ fieldErrors.address[0] }}
+                </p>
+
+
+
               </div>
 
             </div>
@@ -219,6 +268,10 @@ const form = reactive({
 
               <textarea id="notesInput" rows="4" v-model="form.notes" :placeholder="t('checkout.notesPlaceholder')"
                 class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-900 focus:ring-1 focus:ring-slate-900" />
+
+              <p v-if="fieldErrors.notes?.[0]" class="mt-2 text-sm text-red-600">
+                {{ fieldErrors.notes[0] }}
+              </p>
             </div>
           </section>
 
