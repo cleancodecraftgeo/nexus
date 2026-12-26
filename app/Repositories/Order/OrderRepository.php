@@ -30,4 +30,10 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
             ->latest()
             ->get();
     }
+
+
+    public function findById(string $id): ?Order
+    {
+        return $this->model->find($id);
+    }
 }

@@ -9,4 +9,5 @@ interface OrderRepositoryInterface
 {
     public function create(array $data): Order;
     public function getByUserId(int $userId): Collection;
+    public function findById(string $id): ?Order;
 }
